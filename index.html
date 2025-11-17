@@ -10,12 +10,14 @@
 
 <body>
     <div class="card">
+
         <div class="card-header">
             <div class="card-cover"></div>
             <img class="card-avatar" src="firas-marouche.png" alt="firas-marouche" />
             <h1 class="card-fullname">Firas Marouche</h1>
             <h2 class="card-jobtitle">Chief Commercial Officer - مدير الأعمال التجارية</h2>
         </div>
+
         <div class="card-main">
             <div class="card-section is-active">
                 <div class="card-content">
@@ -36,7 +38,7 @@
                             </svg>
                             Fmarouche@beyond.com.sa
                         </div>
-                        <button class="contact-me">
+                        <button class="contact-me" onclick="saveContact(event)">
                             <span>ADD TO CONTACTS</span>
                             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
@@ -58,7 +60,48 @@
                 </div>
             </div>
         </div>
+
     </div>
+
+    <script>
+
+        function saveContact(event) {
+            event.preventDefault();
+
+            const name = document.querySelector('.card-fullname')?.textContent.trim() || '';
+
+            const phone = document.querySelector('.card-contact:nth-child(1)')?.textContent.trim() || '';
+
+            const cleanPhone = phone.replace(/[^0-9+]/g, '');
+
+            const email = document.querySelector('.card-contact:nth-child(2)')?.textContent.trim() || '';
+
+            const cleanEmail = email.replace(/^\S+@\S+\.\S+$/, (match) => match)
+                .split(' ').pop();
+
+            const vCardData = [
+                'BEGIN:VCARD',
+                'VERSION:3.0',
+                `FN:${name}`,
+                `TEL;TYPE=CELL:${cleanPhone}`,
+                `EMAIL;TYPE=INTERNET:${cleanEmail}`,
+                'END:VCARD'
+            ].join('\r\n');
+
+            const blob = new Blob([vCardData], { type: 'text/vcard' });
+            const url = window.URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${name.replace(/\s+/g, '_')}.vcf`;
+            document.body.appendChild(a);
+            a.click();
+
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
+    </script>
 </body>
 
 </html>
